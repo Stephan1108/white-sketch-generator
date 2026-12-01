@@ -1,24 +1,28 @@
 # 白板手稿图生成
 
-[English](../README.md) | 简体中文
+[![Switch to English](https://img.shields.io/badge/English-blue)](../README.md) ![简体中文（当前语言）](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-grey) [![MIT 许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](../LICENSE) [![下载 ZIP](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-ZIP-brightgreen?logo=github)](https://github.com/Stephan1108/white-sketch-generator/archive/refs/heads/main.zip)
 
 `white-sketch-generator` 是一个用于生成和编辑透明 PNG 手绘线稿素材的 Skill。它可以将文字描述、产品界面、工作流、架构图和其他结构化内容，转换为模拟黑色白板水性笔快速书写和绘制笔触的透明线稿。
 
 它追求的不是精致的 UI 或矢量插画，而是像会议中边讲边画的真实笔迹：粗略、清楚、略微不规整，但容易理解。画面中不得出现真实白板、纸张、墙面、卡片底色或任何可见背景；除手绘笔迹外，所有像素区域保持真实透明。
 
-![白板手稿图生成](../resources/zh.png)
+![白板手稿图生成项目封面](../resources/zh.png)
 
 ## 快速开始
 
-1. 下载 [SKILL.md](SKILL.md)。
-2. 将文件保存到项目的 `.agents/skills/white-sketch-generator/SKILL.md`。如需在所有项目中使用，请保存到 `$HOME/.agents/skills/white-sketch-generator/SKILL.md`。
-3. 然后使用 `$white-sketch-generator` 调用并描述需要的手稿图。
+1. 选择一个语言版本。
 
-示例：
+   - **简体中文** · [查看 SKILL.md](SKILL.md) · [获取原文](https://raw.githubusercontent.com/Stephan1108/white-sketch-generator/main/zh-CN/SKILL.md)
+   - **English** · [查看 SKILL.md](../english/SKILL.md) · [获取原文](https://raw.githubusercontent.com/Stephan1108/white-sketch-generator/main/english/SKILL.md)
+
+2. 将所选文件保存到项目的 `.agents/skills/white-sketch-generator/SKILL.md`。如需在所有项目中使用，请保存到 `$HOME/.agents/skills/white-sketch-generator/SKILL.md`。
+3. 使用 `$white-sketch-generator` 调用，并描述需要的手稿图。
 
 ```text
-$white-sketch-generator 画一张 User → AI Agent → Tools → Result 的横向 16:9 透明会议手稿图。
+$white-sketch-generator 画一张透明会议手稿，依次连接「User」→「AI Agent」→「Tools」→「Result」。标签逐字保留，画幅为 7:5。
 ```
+
+`SKILL.md` 可独立使用。如需安装用于检查 PNG、调整画布和对比像素的可选工具，请下载并解压 ZIP，将共享的 [scripts 目录](../scripts/)复制到已安装的 `SKILL.md` 旁边。工具需要 Python 3 和 Pillow 9.1 或更新版本。
 
 ## 核心能力
 
@@ -68,42 +72,21 @@ Skill 会先判断当前请求属于哪种模式：
 
 ## 工作方式
 
-每次任务使用七层结构组织约束，避免把长期风格、本次内容和局部修改混在一起：
+Skill 用简短的提示词向图像工具说明手稿内容、布局、逐字标签和参考图用途。编辑时使用已批准的源图，明确本次修改及保留范围。交付前检查实际导出的 PNG。
 
-```text
-System / Skill Rules
-Master Prompt
-Task Prompt
-Reference Manifest
-Delta Prompt
-Output Contract
-QA Checklist
-```
+在 Codex 中，Skill 通过内置图像工具请求透明输出，模型由 Codex 管理。Image 2.5 API 的两个模型均支持原生透明输出。复杂布局和精确编辑可以从 Sunburst 开始，Flare 可用于草稿或对比。 [OpenAI Image 2.5 提示词指南](https://developers.openai.com/api/docs/guides/image-prompting?model=gpt-image-2.5)
 
-- `Master Prompt` 定义稳定的白板手稿视觉基线。
-- `Task Prompt` 描述本次要生成或编辑的完整内容。
-- `Reference Manifest` 明确每张输入图的单一角色。
-- `Delta Prompt` 只记录相对于当前版本的变化。
-- `Output Contract` 单独定义用途、画布、透明度、文字处理、格式和保存位置。
-- `QA Checklist` 对实际交付图进行视觉、结构、文字和 Alpha 检查。
+## 画布尺寸
 
-## 布局默认值
-
-用户指定的尺寸、比例和使用渠道始终优先。没有指定时：
-
-- 左到右流程、多列架构或演示文稿叠加素材：优先横向 `16:9` 或 `3:2`。
-- 上到下流程、长链路、手机或竖版文档：优先竖向 `4:5` 或 `2:3`。
-- 单个概念、环形关系、少量节点或缩略图：优先方形 `1:1`。
-
-当元素较多时，优先扩展画幅或简化次要内容，而不是牺牲文字可读性。
+可以指定自定义画幅比例，例如 `7:5` 或 `1.85:1`，也可以指定精确像素尺寸，例如 `1800×1000`。当图像工具无法直接生成所需尺寸时，Skill 可以将手稿按原比例放入透明画布。省略比例和尺寸时，布局按内容决定，给文字和四周留出足够空间。
 
 ## 使用示例
 
 ### 从文字生成
 
 ```text
-画一张用户 → AI Agent → 三个 Tools → Result 的会议手稿图。
-横向 16:9，所有标签使用我提供的英文原文，输出透明 PNG。
+画一张会议手稿，依次连接四个节点。标签逐字使用「User」「AI Agent」「Tools」「Result」。
+画布为 1800×1000 像素，输出透明 PNG。
 ```
 
 ### 转换参考图
@@ -124,7 +107,7 @@ QA Checklist
 ### 局部修改
 
 ```text
-只把“Data”改成“Knowledge Base”，并让右侧箭头指向 Result。
+只把左侧卡片里的「Data」改成「Knowledge Base」。
 保持其他文字、结构、笔迹、比例和透明度不变，不要新增装饰。
 ```
 
@@ -135,19 +118,17 @@ QA Checklist
 按我最新提供的内容从头组织画面。
 ```
 
+用引号标出必须逐字保留的标签。对需要补写的标签，可以指定语言，也可以沿用对话语言。手写文字在目标尺寸下应清晰易读。
+
 ## 交付与验收
 
 默认交付格式为 PNG。只有主体、结构、文字、透明度、风格和输出规格全部通过检查时，结果才会标记为“最终成品”。
 
-透明 PNG 必须通过实际文件检查：
+- 检查导出的 PNG 是否具有真实 Alpha、完全透明像素和可见笔迹。抽查画布边缘和封闭形状内部的空白区域，再叠加到浅色与深色背景上，确认没有烘焙背景、异常边缘或细线损坏。
+- 将重要标签与原文逐字对照，并检查箭头是否指向预期目标。
+- 严格局部编辑需要在原画布尺寸下逐像素对比已确认的源图与编辑版，确认允许编辑的区域之外没有变化。
 
-- 文件存在 Alpha 通道，通常为 `RGBA` 或等效模式。
-- 图像中存在 `alpha=0` 的完全透明像素。
-- 透明不能由白色、灰色、黑色或烘焙进图像的棋盘格模拟。
-- 封闭形状的内部未绘制区域同样必须透明。
-- 透明边缘不应出现明显白边、黑边或细线损坏。
-
-重要文字会与用户原文逐字对照，包括字符、数字、大小写、标点、空格和换行。如果文字或透明度未通过，交付状态应明确标记为“候选方向”或“未通过验收的草案”，不会隐藏限制。
+如果必要的检查失败或无法执行，Skill 会标明受影响的检查，并将输出标为候选稿。
 
 ## 设计原则
 

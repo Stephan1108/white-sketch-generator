@@ -1,24 +1,28 @@
 # White Sketch Generator
 
-English | [简体中文](zh-CN/README.md)
+![English (current language)](https://img.shields.io/badge/English-grey) [![切换到简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-blue)](zh-CN/README.md) [![MIT License](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Download ZIP](https://img.shields.io/badge/Download-ZIP-brightgreen?logo=github)](https://github.com/Stephan1108/white-sketch-generator/archive/refs/heads/main.zip)
 
 `white-sketch-generator` is a Codex Skill for generating and editing transparent PNG hand-drawn line-art assets. It turns text descriptions, product interfaces, workflows, architecture diagrams, and other structured content into transparent line art that simulates quick strokes from a black wet-erase whiteboard marker.
 
 The goal is not polished UI or vector illustration. The output should feel like real strokes made while explaining an idea during a meeting: rough, clear, slightly imperfect, and easy to understand. It must not show a real whiteboard, paper, wall, card background, or any other visible background. Except for the hand-drawn strokes, every pixel region must remain truly transparent.
 
-![White Sketch Generator](resources/en.png)
+![White Sketch Generator cover](resources/en.png)
 
 ## Quick start
 
-1. Download [Skill.md](english/Skill.md).
-2. Save it as `.agents/skills/white-sketch-generator/SKILL.md` in your project. For personal use across projects, save it under `$HOME/.agents/skills/white-sketch-generator/SKILL.md` instead.
-3. Then invoke it with `$white-sketch-generator` and describe the sketch you need.
+1. Choose one language.
 
-Example:
+   - **English** · [View SKILL.md](english/SKILL.md) · [Raw file](https://raw.githubusercontent.com/Stephan1108/white-sketch-generator/main/english/SKILL.md)
+   - **简体中文** · [View SKILL.md](zh-CN/SKILL.md) · [Raw file](https://raw.githubusercontent.com/Stephan1108/white-sketch-generator/main/zh-CN/SKILL.md)
+
+2. Save that file as `.agents/skills/white-sketch-generator/SKILL.md` in your project. For use across projects, save it as `$HOME/.agents/skills/white-sketch-generator/SKILL.md`.
+3. Invoke `$white-sketch-generator` and describe the sketch you need.
 
 ```text
-$white-sketch-generator Draw a transparent 16:9 meeting sketch of User → AI Agent → Tools → Result.
+$white-sketch-generator Draw a transparent meeting sketch with the exact labels "User" → "AI Agent" → "Tools" → "Result". Use a 7:5 canvas.
 ```
+
+`SKILL.md` works on its own. To install the optional PNG inspection, sizing, and comparison helper, download and extract the ZIP, then copy the shared [scripts folder](scripts/) beside the `SKILL.md` you installed. The helper requires Python 3 and Pillow 9.1 or newer.
 
 ## Core capabilities
 
@@ -66,44 +70,23 @@ When several images are provided, each image should have exactly one role:
 
 If a reference role is unclear and different interpretations would materially change the result, the Skill asks for clarification.
 
-## Execution model
+## How it works
 
-Every task uses seven separate layers so stable style rules, current content, and incremental changes do not get mixed together:
+The Skill gives the image tool a short prompt covering the sketch, layout, exact labels, and reference images. For an edit, it starts from the approved source image and specifies the requested changes and the areas to preserve. It checks the exported PNG before delivery.
 
-```text
-System / Skill Rules
-Master Prompt
-Task Prompt
-Reference Manifest
-Delta Prompt
-Output Contract
-QA Checklist
-```
+In Codex, the Skill requests transparency through the built-in image tool. Codex manages the model for that tool. Both Image 2.5 API models support native transparency. Sunburst is a starting point for demanding layouts and precise edits, and Flare can serve for drafts or comparisons. [OpenAI Image 2.5 prompting guide](https://developers.openai.com/api/docs/guides/image-prompting?model=gpt-image-2.5)
 
-- `Master Prompt` defines the stable meeting-sketch visual baseline.
-- `Task Prompt` describes the complete generation or editing request for the current run.
-- `Reference Manifest` assigns one role to each input image.
-- `Delta Prompt` records only changes from the current approved version.
-- `Output Contract` separately defines purpose, canvas, transparency, text handling, format, and save location.
-- `QA Checklist` checks the actual output for visual quality, structure, copy accuracy, and Alpha transparency.
+## Canvas size
 
-## Layout defaults
-
-User-specified dimensions, aspect ratio, and destination always take priority. Otherwise:
-
-- Left-to-right flows, multi-column architectures, and slide overlays: landscape `16:9` or `3:2`.
-- Top-to-bottom flows, long sequences, mobile layouts, and portrait documents: portrait `4:5` or `2:3`.
-- One concept, a circular relationship, a few nodes, or a thumbnail: square `1:1`.
-
-For dense content, the Skill expands the canvas or simplifies secondary details instead of sacrificing text legibility.
+Specify a custom aspect ratio, such as `7:5` or `1.85:1`, or an exact output size, such as `1800×1000` pixels. If the image tool cannot generate at the requested dimensions, the Skill can fit the sketch on a transparent canvas while preserving its proportions. When you omit the ratio and size, the layout follows the content, with space for legible labels and safe margins.
 
 ## Usage examples
 
 ### Generate from text
 
 ```text
-Draw a meeting sketch of User → AI Agent → three Tools → Result.
-Use a landscape 16:9 canvas, preserve all English labels exactly, and export a transparent PNG.
+Draw a meeting sketch with four connected nodes labeled "User", "AI Agent", "Tools", and "Result" in that order.
+Use an 1800×1000-pixel canvas and export a transparent PNG.
 ```
 
 ### Convert a reference image
@@ -124,7 +107,7 @@ Image 2 is the style reference. Use only its line quality and stroke style; do n
 ### Make a local edit
 
 ```text
-Change only "Data" to "Knowledge Base" and make the right-hand arrow point to Result.
+Change only "Data" to "Knowledge Base" in the left-hand card.
 Keep all other text, structure, strokes, proportions, and transparency unchanged. Add no decoration.
 ```
 
@@ -135,21 +118,17 @@ Regenerate this image instead of incrementally editing the previous version.
 Rebuild it from my latest confirmed content.
 ```
 
-The Skill uses English by default. If the user provides content in another language or explicitly requests another language, it preserves the original text without translating, abbreviating, rewriting, changing punctuation, or altering numbers. Legibility takes priority over exaggerated handwriting realism, and English characters must not be deliberately distorted.
+Quote any labels that must appear verbatim. For labels that the Skill needs to create, specify a language or let it follow the conversation. Handwriting stays readable at the intended output size.
 
 ## Delivery and QA
 
 PNG is the default delivery format. An image is marked as a **final asset** only when its subject, structure, copy, transparency, style, and output specifications all pass QA.
 
-A transparent PNG must pass inspection of the actual file:
+- Inspect the exported PNG for real alpha, fully transparent pixels, and visible strokes. Sample blank margins and the unmarked interiors of closed shapes, then preview it on light and dark backgrounds to catch baked-in backgrounds, halos, and damaged fine lines.
+- Check critical labels against the supplied text and verify that arrows reach the intended targets.
+- For a strict local edit, compare the approved source and the edited version at their original canvas size, pixel by pixel outside the allowed edit region.
 
-- The file has an Alpha channel, usually `RGBA` or an equivalent mode.
-- The image contains fully transparent pixels where `alpha=0`.
-- Transparency is not simulated with a white, gray, or black background or a checkerboard baked into the pixels.
-- Unmarked areas inside closed shapes are also transparent.
-- Transparent edges have no visible white halo, black fringe, or damaged fine lines.
-
-Important strings are compared with the user's source character by character, including numbers, case, punctuation, spaces, and line breaks. If copy or transparency fails, the output is clearly marked as a **candidate direction** or a **draft that failed QA**, with the failed checks reported.
+If a required check fails or cannot be performed, the Skill reports the affected check and marks the output as a candidate.
 
 ## Design principle
 
