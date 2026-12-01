@@ -1,6 +1,8 @@
 # 白板手稿图生成
 
-[![Switch to English](https://img.shields.io/badge/English-blue)](../README.md) ![简体中文（当前语言）](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-grey) [![MIT 许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](../LICENSE) [![下载 ZIP](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-ZIP-brightgreen?logo=github)](https://github.com/Stephan1108/white-sketch-generator/archive/refs/heads/main.zip)
+[English](../README.md) | 简体中文
+
+[![查看 SKILL.md](https://img.shields.io/badge/%E6%9F%A5%E7%9C%8B-SKILL.md-blue)](SKILL.md) [![MIT 许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](../LICENSE) [![下载 ZIP](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-ZIP-brightgreen?logo=github)](https://github.com/Stephan1108/white-sketch-generator/archive/refs/heads/main.zip)
 
 `white-sketch-generator` 是一个用于生成和编辑透明 PNG 手绘线稿素材的 Skill。它可以将文字描述、产品界面、工作流、架构图和其他结构化内容，转换为模拟黑色白板水性笔快速书写和绘制笔触的透明线稿。
 

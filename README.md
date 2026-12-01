@@ -1,6 +1,8 @@
 # White Sketch Generator
 
-![English (current language)](https://img.shields.io/badge/English-grey) [![切换到简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-blue)](zh-CN/README.md) [![MIT License](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Download ZIP](https://img.shields.io/badge/Download-ZIP-brightgreen?logo=github)](https://github.com/Stephan1108/white-sketch-generator/archive/refs/heads/main.zip)
+English | [简体中文](zh-CN/README.md)
+
+[![View SKILL.md](https://img.shields.io/badge/View-SKILL.md-blue)](english/SKILL.md) [![MIT License](https://img.shields.io/badge/License-MIT-blue)](LICENSE) [![Download ZIP](https://img.shields.io/badge/Download-ZIP-brightgreen?logo=github)](https://github.com/Stephan1108/white-sketch-generator/archive/refs/heads/main.zip)
 
 `white-sketch-generator` is a Codex Skill for generating and editing transparent PNG hand-drawn line-art assets. It turns text descriptions, product interfaces, workflows, architecture diagrams, and other structured content into transparent line art that simulates quick strokes from a black wet-erase whiteboard marker.
 
